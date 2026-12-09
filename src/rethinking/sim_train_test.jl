@@ -1,3 +1,25 @@
+"""
+# sim_train_test
+
+Simulate a training and a test sample for the overfitting examples of
+chapter 7.
+
+$(SIGNATURES)
+
+Draws `N` rows twice from a multivariate normal with unit variances. The
+first column is the outcome `y`; `rho[i]` is its correlation with
+predictor `i`. All other correlations are zero.
+
+## Keyword arguments
+* `N = 20` : rows in each sample.
+* `K = 2` : number of predictor columns. `max(K, length(rho))` are returned;
+  predictors beyond `length(rho)` are uncorrelated with `y`.
+* `rho = [0.15, -0.4]` : correlations of `y` with the first predictors.
+
+## Returns
+* `(y, x_train, x_test)` : the training outcomes and the training and test
+  predictor matrices. The test outcomes are not returned.
+"""
 function sim_train_test(;
     N = 20,
     K = 2,

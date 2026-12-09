@@ -9,6 +9,28 @@ The functions come from
 [RegressionAndOtherStories.jl](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStories.jl).
 Collecting only what the notebooks use in one package keeps their dependency tree small.
 
+## Installation
+
+StatisticalRethinkingPlutoSupport and CmdstanJ are not registered yet.
+`Project.toml` finds CmdstanJ through `[sources]` at `../CmdstanJ`, so clone
+both packages side by side, e.g. in `~/.julia/dev`:
+
+```
+$ cd ~/.julia/dev
+$ git clone https://github.com/CmdstanJ/CmdstanJ.git
+$ git clone https://github.com/StatisticalRethinkingPluto/StatisticalRethinkingPlutoSupport.git
+```
+
+and add them to your environment:
+
+```julia
+julia> using Pkg
+julia> Pkg.develop(path = expanduser("~/.julia/dev/CmdstanJ"))
+julia> Pkg.develop(path = expanduser("~/.julia/dev/StatisticalRethinkingPlutoSupport"))
+```
+
+Sampling needs a CmdStan installation (≥ 2.40); see the CmdstanJ README.
+
 ## Contents
 
 Always available after `using StatisticalRethinkingPlutoSupport`:
@@ -18,7 +40,8 @@ Always available after `using StatisticalRethinkingPlutoSupport`:
 * Summaries and intervals: `model_summary`, `hpdi`, `PI`, `estimparam`, `meanlowerupper`.
 * Posterior helpers: `link`, `lin`, `simulate`, `logprob`, `lppd`, `scale!` / `scale_df_cols!`.
 * Chapter 6 and 7 helpers: `sim_happiness`, `create_observation_matrix`, `sim_train_test`.
-* `default_figure_resolution`.
+* `logistic` (from StatsFuns) and `default_figure_resolution`.
+* DAG types returned by the CausalInference extension: `AbstractDAG`, `PCDAG`, `FCIDAG`, `GESDAG`.
 * Shared notebook code on top of CmdstanJ:
 
   | Function | Does | Replaces (v10) |
@@ -26,6 +49,7 @@ Always available after `using StatisticalRethinkingPlutoSupport`:
   | `posterior_df(fit)` | draws as a DataFrame, one column per variable element, no `chain`/`draw`/`__` columns | `read_samples(m, :dataframe)` |
   | `posterior_df(q)` | the draws of a `quap` result | `sample(qm)` |
   | `fit_summary(fit, [:a, :b])` | `stansummary` rows for those variables (`:b` selects `b[1]`, `b[2]`, …) | `describe(m, [:a, :b])` |
+  | `summary_value(ms, :a, :mean)` | one statistic for one parameter from a `fit_summary`/`model_summary` table | `ms[:a, :mean]` |
   | `distr(q)` | `Normal` (one parameter) or `MvNormal` from a `quap` result | `qm.distr` |
   | `notebook_layout(; left, right)` | the page-width `<style>` cell | the `html"<style>…"` cell |
 
@@ -36,7 +60,7 @@ Through package extensions, once the other packages are loaded:
 
 | Load | Adds |
 |---|---|
-| Makie (or CairoMakie) | `trankplot`, `plot_chains`, `pairplot`, `plot_model_coef` |
+| Makie (or CairoMakie) | `trankplot`, `plot_chains`, `pairplot`, `plot_model_coef`, `getellipsepoints` |
 | Makie, with CmdstanJ results | `plot_model_coef([fit1, fit2], [:a, :b])` for a vector of `StanResult`s |
 | CausalInference | `create_pcalg_gauss_dag`, `create_pcalg_cmi_dag`, `create_fci_dag`, `create_ges_dag`, `all_paths`, `skeleton_graph`, `to_gv`, and `dsep` / `backdoor_criterion` / `is_collider` / `list_backdoor_adjustment` methods for the DAG types |
 | GraphViz and CairoMakie | `gvplot`, `create_png_image` |
