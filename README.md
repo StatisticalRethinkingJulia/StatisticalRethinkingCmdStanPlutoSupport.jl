@@ -2,8 +2,7 @@
 
 Support functions and datasets for the StatisticalRethinkingPluto notebooks,
 which work through *Statistical Rethinking* (2nd edition) using Stan (through
-CmdstanJ) and Pluto. It replaces SR2StanPlutoSupport, which served the
-SR2StanPluto notebooks with Stan.jl v10.
+CmdstanJ) and Pluto.
 
 The functions come from
 [StatisticalRethinking.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl) and
