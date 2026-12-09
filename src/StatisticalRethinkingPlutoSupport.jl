@@ -1,0 +1,87 @@
+"""
+    StatisticalRethinkingPlutoSupport
+
+Support functions and datasets for the StatisticalRethinkingPluto notebooks
+(Statistical Rethinking, 2nd edition, using Stan through CmdstanJ and Pluto).
+
+The functions were taken from StatisticalRethinking.jl and
+RegressionAndOtherStories.jl, so the notebooks only need this one package.
+It re-exports CmdstanJ and adds the code the notebooks share on top of it
+(`posterior_df`, `fit_summary`, `distr`, `notebook_layout`). Plotting and
+causal-graph functions live in package extensions and become available once
+Makie/CairoMakie, CausalInference or GraphViz is loaded.
+"""
+module StatisticalRethinkingPlutoSupport
+
+using Reexport
+
+@reexport using CSV, DataFrames, Distributions
+@reexport using StatsBase, Statistics, Random, LinearAlgebra
+@reexport using NamedArrays, KernelDensity, LaTeXStrings, Graphs
+@reexport using CmdstanJ
+
+using StatsFuns: logistic, logsumexp
+using CategoricalArrays: CategoricalArrays
+using DocStringExtensions: SIGNATURES
+
+"""
+Default figure size used by the plotting functions and the notebooks.
+"""
+default_figure_resolution = (1100, 600)
+
+"""
+    sr_datadir(parts...)
+
+Path to a dataset shipped with StatisticalRethinkingPlutoSupport.
+
+### Example
+```julia
+df = CSV.read(sr_datadir("Howell1.csv"), DataFrame)
+```
+"""
+sr_datadir(parts...) = normpath(joinpath(@__DIR__, "..", "data", parts...))
+
+# General helpers (from RegressionAndOtherStories.jl)
+include("general/hpdi.jl")
+include("general/PI.jl")
+include("general/link.jl")
+include("general/lin.jl")
+include("general/estimparam.jl")
+include("general/meanlowerupper.jl")
+include("general/simulate.jl")
+include("general/logprob.jl")
+include("general/model_summary.jl")
+include("general/scale.jl")
+
+# Chapter 6 and 7 helpers (from StatisticalRethinking.jl)
+include("rethinking/sim_happiness.jl")
+include("rethinking/create_observation_matrix.jl")
+include("rethinking/sim_train_test.jl")
+include("rethinking/lppd.jl")
+include("rethinking/sample_dataframe.jl")
+
+# Shared notebook code on top of CmdstanJ
+include("stan/results.jl")
+include("notebook/layout.jl")
+
+# Internal utilities for the plotting extensions
+include("utilities/bin_vector.jl")
+include("utilities/rank_vector.jl")
+
+# Function stubs and types filled in by the package extensions
+include("plotting/stubs.jl")
+include("causal/dag_types.jl")
+include("causal/stubs.jl")
+include("stan/plotting.jl")
+
+export
+    default_figure_resolution,
+    sr_datadir,
+    logistic,
+    posterior_df,
+    fit_summary,
+    summary_value,
+    distr,
+    notebook_layout
+
+end # module
