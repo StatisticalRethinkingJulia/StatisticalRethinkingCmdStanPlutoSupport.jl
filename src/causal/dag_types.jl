@@ -1,15 +1,16 @@
-function create_tuple_list(d_str::AbstractString, vars::Vector{Symbol})
-    d = d_str[findfirst("{", d_str)[1]+1:findlast("}", d_str)[1]-2]
-    s = filter(x->!isspace(x), d)
-    s = split.(split(s, ";"), "->")
+"""
+    create_tuple_list(d_str, vars)
 
-    tups = Tuple{Int, Int}[]
-    for e in s
-        e = Symbol.(e)
-        push!(tups,
-            (findfirst(x -> x == e[1], vars), findfirst(x -> x == e[2], vars)))
+The edges of the DAG `d_str` as tuples of positions in `vars`. See
+[`DAG`](@ref) for what `d_str` can contain.
+"""
+function create_tuple_list(d_str::AbstractString, vars::Vector{Symbol})
+    function index(v)
+        i = findfirst(==(v), vars)
+        isnothing(i) && throw(ArgumentError("`$v` is in the DAG, but isn't one of the variables $(join(vars, ", "))"))
+        i
     end
-    tups
+    [(index(a), index(b)) for (a, b) in parse_dag(d_str).edges]
 end
 
 abstract type AbstractDAG end
@@ -106,6 +107,8 @@ mutable struct FCIDAG <: AbstractDAG
     df::DataFrame
     # Covariance matrix from df
     covm::NamedArray
+    # What est_g is based on: `dseporacle` (the assumed DAG), or a test of the data
+    est_func::Function
 end
 
 mutable struct GESDAG <: AbstractDAG

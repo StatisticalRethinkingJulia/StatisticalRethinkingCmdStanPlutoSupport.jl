@@ -9,10 +9,34 @@ import StatisticalRethinkingPlutoSupport: AbstractDAG, Path,
     PCDAG, create_pcalg_gauss_dag, create_pcalg_cmi_dag,
     FCIDAG, create_fci_dag,
     GESDAG, create_ges_dag,
+    DAG, ConditionalIndependence, InstrumentalVariable,
+    adjustment_sets, implied_independencies, equivalent_dags, instrumental_variables,
     create_tuple_list, skeleton_graph, all_paths,
     to_gv, is_in, get_mark
 
 import CausalInference: dsep, backdoor_criterion, is_collider, list_backdoor_adjustment
+
+# Position of a variable of `d`
+function var_index(d::AbstractDAG, v::Symbol)
+    i = findfirst(==(v), d.vars)
+    isnothing(i) && throw(ArgumentError("`$v` isn't in the DAG; its variables are $(join(d.vars, ", "))"))
+    i
+end
+
+# GraphViz `dot` string of an estimated graph. Edges without a known direction
+# are in both directions in `g`; they are drawn red, without an arrowhead.
+function cpdag_dot(name, g, vars)
+    dot = "digraph \"$name\" {" * join("\"$v\";" for v in vars)
+    for e in edges(g)
+        f, l = src(e), dst(e)
+        if !has_edge(g, l, f)
+            dot *= "\"$(vars[f])\" -> \"$(vars[l])\";"
+        elseif f < l
+            dot *= "\"$(vars[f])\" -> \"$(vars[l])\" [color=red, arrowhead=none];"
+        end
+    end
+    dot * "}"
+end
 
 """
 Create a PCDAG object using gausscitest.
@@ -51,18 +75,7 @@ function create_pcalg_gauss_dag(name::AbstractString, df::DataFrame, g_dot_str::
         end
     end
     
-    # Create d.est_g_dot_str
-    est_g_dot_str = "digraph est_g_$(name) {"
-    for e in g_tuple_list
-        f = e[1]
-        l = e[2]
-        if length(setdiff(est_g_tuple_list, [(e[2], e[1])])) !== length(est_g_tuple_list)
-            est_g_dot_str *= "$(vars[f]) -> $(vars[l]) [color=red, arrowhead=none];"
-        else
-            est_g_dot_str *= "$(vars[f]) -> $(vars[l]);"
-        end
-    end
-    est_g_dot_str *= "}"
+    est_g_dot_str = cpdag_dot("est_g_$(name)", est_g, vars)
 
     # Compute est_g and covariance matrix (as NamedArray)
     covm = NamedArray(cov(Array(df)), (names(df), names(df)), ("Rows", "Cols"))
@@ -108,18 +121,7 @@ function create_pcalg_cmi_dag(name::AbstractString, df::DataFrame, g_dot_str::Ab
         end
     end
     
-    # Create d.est_g_dot_str
-    est_g_dot_str = "digraph est_g_$(name) {"
-    for e in g_tuple_list
-        f = e[1]
-        l = e[2]
-        if length(setdiff(est_g_tuple_list, [(e[2], e[1])])) !== length(est_g_tuple_list)
-            est_g_dot_str *= "$(vars[f]) -> $(vars[l]) [color=red, arrowhead=none];"
-        else
-            est_g_dot_str *= "$(vars[f]) -> $(vars[l]);"
-        end
-    end
-    est_g_dot_str *= "}"
+    est_g_dot_str = cpdag_dot("est_g_$(name)", est_g, vars)
 
     # Compute est_g and covariance matrix (as NamedArray)
     covm = NamedArray(cov(Array(df)), (names(df), names(df)), ("Rows", "Cols"))
@@ -171,19 +173,7 @@ function create_ges_dag(name::AbstractString, df::DataFrame, g_dot_str::Abstract
         end
     end
     
-    # Create d.est_g_dot_str
-    est_g_dot_str = "digraph est_g_$(name) {"
-    for e in g_tuple_list
-        f = e[1]
-        l = e[2]
-        if length(setdiff(est_g_tuple_list, [(e[2], e[1])])) !== length(est_g_tuple_list)
-
-           est_g_dot_str = est_g_dot_str * "$(vars[f]) -> $(vars[l]) [color=red, arrowhead=none];"
-        else
-            est_g_dot_str = est_g_dot_str * "$(vars[f]) -> $(vars[l]);"
-        end
-    end
-    est_g_dot_str = est_g_dot_str * "}"
+    est_g_dot_str = cpdag_dot("est_g_$(name)", est_g, vars)
 
     # Compute est_g and covariance matrix (as NamedArray)
     covm = NamedArray(cov(Array(df)), (names(df), names(df)), ("Rows", "Cols"))
@@ -204,8 +194,10 @@ $(SIGNATURES)
 * `g_dot_str::AbstractString` : Represents in most FCIDAGs the assumed generational model
 
 ## Optional keyword arguments
-* `p=0.25` : p-value used in independence tests
-* `est_func=dseporacle` : Function used to compute FCIDAG
+* `est_func=dseporacle` : Where the estimated graph comes from. The default shows what the FCI
+  algorithm could at best find out about the assumed DAG: it does NOT use the data in `df`.
+  Use `est_func=gausscitest` or `est_func=cmitest` to estimate the graph from `df`.
+* `p=0.25` : p-value used in the independence tests of the data
 
 ## Returns
 * `PCDAG` : See ?PCDAG
@@ -222,14 +214,15 @@ function create_fci_dag(name::AbstractString, df::DataFrame, g_dot_str::Abstract
         add_edge!(g, i, j)
     end
 
-    est_g = fcialg(nv(g), est_func, g)
+    # `dseporacle` uses the assumed DAG, the other tests use the data
+    est_g = est_func === dseporacle ? fcialg(nv(g), dseporacle, g) : fcialg(df, p, est_func)
     est_g_dot_str = to_gv(est_g, vars)
 
     # Compute est_g and covariance matrix (as NamedArray)
     covm = NamedArray(cov(Array(df)), (names(df), names(df)), ("Rows", "Cols"))
 
     # Create and return the FCIDAG
-    return FCIDAG(name, g, g_tuple_list, g_dot_str, vars, est_g, est_g_dot_str, p, df, covm)
+    return FCIDAG(name, g, g_tuple_list, g_dot_str, vars, est_g, est_g_dot_str, p, df, covm, est_func)
 end
 
 """
@@ -254,17 +247,17 @@ Exported
 function dsep(d::AbstractDAG, f::Symbol, l::Symbol, s::Vector{Symbol}=Symbol[]; kwargs...)
     cond = Int[]
     for sym in s
-        push!(cond, findfirst(x -> x == sym, d.vars))
+        push!(cond, var_index(d, sym))
     end
-    dsep(d.g, findfirst(x -> x == f, d.vars), findfirst(x -> x == l, d.vars), cond; kwargs...)
+    dsep(d.g, var_index(d, f), var_index(d, l), cond; kwargs...)
 end
 
 function dsep(d::AbstractDAG, g::AbstractGraph, f::Symbol, l::Symbol, s::Vector{Symbol}=Symbol[]; kwargs...)
     cond = Int[]
     for sym in s
-        push!(cond, findfirst(x -> x == sym, d.vars))
+        push!(cond, var_index(d, sym))
     end
-    dsep(g, findfirst(x -> x == f, d.vars), findfirst(x -> x == l, d.vars), cond; kwargs...)
+    dsep(g, var_index(d, f), var_index(d, l), cond; kwargs...)
 end
 
 """
@@ -289,11 +282,11 @@ Exported
 function backdoor_criterion(d::AbstractDAG, from::Symbol, to::Symbol, s::Vector{Symbol}=Symbol[];
     verbose=false)
 
-    f = findfirst(x -> x == from, d.vars)
-    l = findfirst(x -> x == to, d.vars)
+    f = var_index(d, from)
+    l = var_index(d, to)
     cond = Int[]
     for sym in s
-        push!(cond, findfirst(x -> x == sym, d.vars))
+        push!(cond, var_index(d, sym))
     end
 
     backdoor_criterion(d.g, f, l, cond; verbose)
@@ -302,11 +295,11 @@ end
 function backdoor_criterion(d::AbstractDAG, g::AbstractGraph, from::Symbol, to::Symbol,
     s::Vector{Symbol}=Symbol[]; verbose=false)
 
-    f = findfirst(x -> x == from, d.vars)
-    l = findfirst(x -> x == to, d.vars)
+    f = var_index(d, from)
+    l = var_index(d, to)
     cond = Int[]
     for sym in s
-        push!(cond, findfirst(x -> x == sym, d.vars))
+        push!(cond, var_index(d, sym))
     end
 
     backdoor_criterion(g, f, l, cond; verbose)
@@ -314,10 +307,15 @@ end
 
 function is_collider(d::AbstractDAG, f::Symbol, m::Symbol, l::Symbol; verbose=false)
 
-    f = findfirst(x -> x == f, d.vars)
-    m = findfirst(x -> x == m, d.vars)
-    l = findfirst(x -> x == l, d.vars)
+    f = var_index(d, f)
+    m = var_index(d, m)
+    l = var_index(d, l)
     is_collider(d.est_g, f, m, l)
+end
+
+function is_collider(d::DAG, f::Symbol, m::Symbol, l::Symbol)
+    m = var_index(d, m)
+    has_edge(d.g, var_index(d, f), m) && has_edge(d.g, var_index(d, l), m)
 end
    
 function skeleton_graph(d::AbstractDAG)
@@ -370,8 +368,8 @@ function all_paths(d::AbstractDAG, f::Symbol, l::Symbol; debug=false)
     end
     debug && println(nb_dict)
     debug && println(gs.fadjlist)
-    fn = filter(i -> d.vars[i] == f, 1:length(d.vars))[1]
-    ln = filter(i -> d.vars[i] == l, 1:length(d.vars))[1]
+    fn = var_index(d, f)
+    ln = var_index(d, l)
     stack = Path[]
     nb = deepcopy(nb_dict[fn])
     setdiff!(nb, [ln])
@@ -447,13 +445,96 @@ Exported
 function list_backdoor_adjustment(d::AbstractDAG, from::Symbol, to::Symbol;
     include=Symbol[], exclude=Symbol[], debug=false)
 
-    f = findfirst(x -> x == from, d.vars)
-    l = findfirst(x -> x == to, d.vars)
-    incl = Int[findfirst(x -> x == j, d.vars) for j in include]
-    excl = Int[findfirst(x -> x == j, d.vars) for j in setdiff(d.vars, exclude)]
+    f = var_index(d, from)
+    l = var_index(d, to)
+    incl = Int[var_index(d, j) for j in include]
+    excl = Int[var_index(d, j) for j in setdiff(d.vars, exclude)]
     debug && println("list_backdoor_adjustment(g, $Set($f), $Set($l), $Set($incl), $Set($excl)")
     res =  Set(list_backdoor_adjustment(d.g, Set(f), Set(l), Set(incl), Set(excl)))
     return [Symbol[d.vars[i] for i in j] for j in res]
+end
+
+unobserved(d::AbstractDAG) = d isa DAG ? d.unobserved : Symbol[]
+observed_indices(d) = [i for (i, v) in enumerate(d.vars) if !(v in unobserved(d))]
+
+# Sets of positions -> sorted vectors of variables; smallest sets first
+function var_sets(d, sets)
+    sets = sort!([sort!(collect(Int, s)) for s in sets]; by = s -> (length(s), s))
+    [d.vars[s] for s in sets]
+end
+
+minimal_sets(sets) = [s for s in sets if !any(t -> t ⊊ s, sets)]
+
+function adjustment_sets(d::AbstractDAG, x::Symbol, y::Symbol; type::Symbol=:minimal)
+    type in (:minimal, :all) || throw(ArgumentError("`type` must be :minimal or :all"))
+    x == y && throw(ArgumentError("`x` and `y` are the same variable"))
+    i, j = var_index(d, x), var_index(d, y)
+    allowed = Set(setdiff(observed_indices(d), (i, j)))
+    sets = Set{Int}.(collect(list_covariate_adjustment(d.g, Set(i), Set(j), Set{Int}(), allowed)))
+    var_sets(d, type == :minimal ? minimal_sets(sets) : sets)
+end
+
+function implied_independencies(d::AbstractDAG)
+    obs = sort(observed_indices(d); by = i -> string(d.vars[i]))
+    res = ConditionalIndependence[]
+    for (n, i) in enumerate(obs), j in obs[n+1:end]
+        (has_edge(d.g, i, j) || has_edge(d.g, j, i)) && continue
+        sets = Set{Int}.(collect(list_dseps(d.g, Set(i), Set(j), Set{Int}(), Set(setdiff(obs, (i, j))))))
+        for s in var_sets(d, minimal_sets(sets))
+            push!(res, ConditionalIndependence(d.vars[i], d.vars[j], s))
+        end
+    end
+    res
+end
+
+function equivalent_dags(d::AbstractDAG)
+    class = cpdag(d.g)
+    # Only these edges can be reversed
+    free = [e for e in edges(d.g) if has_edge(class, dst(e), src(e))]
+    length(free) > 20 && throw(ArgumentError("too many equivalent DAGs: $(length(free)) edges can be reversed"))
+    res = DAG[]
+    for bits in 0:2^length(free)-1
+        g = copy(d.g)
+        for (k, e) in enumerate(free)
+            if isodd(bits >> (k - 1))
+                rem_edge!(g, src(e), dst(e))
+                add_edge!(g, dst(e), src(e))
+            end
+        end
+        if !is_cyclic(g) && cpdag(g) == class
+            push!(res, DAG(string(d.name, "_", length(res) + 1), g, d.vars, unobserved(d)))
+        end
+    end
+    res
+end
+
+# z is an instrument for x -> y, given W, if
+# - z and x are dependent, given W;
+# - z and y are independent, given W, once the causal paths from x to y are cut;
+# - z and W aren't effects of x or y.
+function instrumental_variables(d::AbstractDAG, x::Symbol, y::Symbol)
+    x == y && throw(ArgumentError("`x` and `y` are the same variable"))
+    i, j = var_index(d, x), var_index(d, y)
+    cut = copy(d.g)
+    for k in copy(outneighbors(d.g, i))
+        (k == j || has_path(d.g, k, j)) && rem_edge!(cut, i, k)
+    end
+    candidates = [k for k in observed_indices(d)
+        if k != i && k != j && !has_path(d.g, i, k) && !has_path(d.g, j, k)]
+    res = InstrumentalVariable[]
+    for z in candidates
+        others = setdiff(candidates, z)
+        valid = Set{Int}[]
+        for bits in sort(0:2^length(others)-1; by = count_ones)
+            W = [others[k] for k in eachindex(others) if isodd(bits >> (k - 1))]
+            any(s -> s ⊆ W, valid) && continue
+            if !dsep(d.g, z, i, W) && dsep(cut, z, j, W)
+                push!(valid, Set(W))
+            end
+        end
+        append!(res, [InstrumentalVariable(d.vars[z], s) for s in var_sets(d, valid)])
+    end
+    res
 end
 
 function StatisticalRethinkingPlutoSupport.is_in(v, f, l)

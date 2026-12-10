@@ -17,6 +17,8 @@ Exported
 """
 StatisticalRethinkingPlutoSupport.gvplot(d::AbstractString) = GraphViz.load(IOBuffer(d))
 
+StatisticalRethinkingPlutoSupport.gvplot(d::DAG) = gvplot(d.g_dot_str)
+
 function create_png_image(g::T) where {T <: GraphViz.Graph}
     tmpdir = mktempdir()
     tb_g = open(joinpath(tmpdir, "dot_g.png"), "w")
@@ -78,7 +80,8 @@ end
 
 function gvplot(d::FCIDAG;
     title_g = "Generational causal graph",
-    title_est_g = "FCI estimated causal graph")
+    title_est_g = nameof(d.est_func) == :dseporacle ? "What FCI can find out about this graph" :
+        "FCI estimated causal graph (p = $(round(d.p, digits=3)))")
 
     g1 = GraphViz.Graph(d.g_dot_str)
     g2 = GraphViz.Graph(d.est_g_dot_str)

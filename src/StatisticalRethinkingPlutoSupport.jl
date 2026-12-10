@@ -73,6 +73,7 @@ include("utilities/rank_vector.jl")
 # Function stubs and types filled in by the package extensions
 include("plotting/stubs.jl")
 include("causal/dag_types.jl")
+include("causal/dag.jl")
 include("causal/stubs.jl")
 include("stan/plotting.jl")
 

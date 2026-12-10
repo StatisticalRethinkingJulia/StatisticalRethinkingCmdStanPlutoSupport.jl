@@ -45,6 +45,7 @@ Always available after `using StatisticalRethinkingPlutoSupport`:
 * Posterior helpers: `link`, `lin`, `simulate`, `logprob`, `lppd`, `psisloo`, `pk_qualify`, `waic`, `scale!` / `scale_df_cols!`.
 * Chapter 6 and 7 helpers: `sim_happiness`, `create_observation_matrix`, `sim_train_test`.
 * `logistic` (from StatsFuns) and `default_figure_resolution`.
+* `DAG("X -> Y; X <- U -> Y; U [unobserved]")`: a DAG written as for R's `dagitty`, without data.
 * DAG types returned by the CausalInference extension: `AbstractDAG`, `PCDAG`, `FCIDAG`, `GESDAG`.
 * Shared notebook code on top of CmdStanJ:
 
@@ -66,6 +67,7 @@ Through package extensions, once the other packages are loaded:
 |---|---|
 | Makie (or CairoMakie) | `trankplot`, `plot_chains`, `pairplot`, `plot_model_coef`, `getellipsepoints` |
 | Makie, with CmdStanJ results | `plot_model_coef([fit1, fit2], [:a, :b])` for a vector of `StanResult`s |
+| CausalInference | `adjustment_sets`, `implied_independencies`, `equivalent_dags` and `instrumental_variables`, as in R's `dagitty` |
 | CausalInference | `create_pcalg_gauss_dag`, `create_pcalg_cmi_dag`, `create_fci_dag`, `create_ges_dag`, `all_paths`, `skeleton_graph`, `to_gv`, and `dsep` / `backdoor_criterion` / `is_collider` / `list_backdoor_adjustment` methods for the DAG types |
 | GraphViz and CairoMakie | `gvplot`, `create_png_image` |
 
