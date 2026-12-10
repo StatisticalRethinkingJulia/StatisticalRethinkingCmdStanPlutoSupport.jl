@@ -20,6 +20,7 @@ using Reexport
 @reexport using NamedArrays, KernelDensity, LaTeXStrings, Graphs
 @reexport using CmdStanJ
 
+using PSIS: PSIS
 using StatsFuns: logistic, logsumexp
 using CategoricalArrays: CategoricalArrays
 using DocStringExtensions: SIGNATURES
@@ -58,6 +59,7 @@ include("rethinking/sim_happiness.jl")
 include("rethinking/create_observation_matrix.jl")
 include("rethinking/sim_train_test.jl")
 include("rethinking/lppd.jl")
+include("rethinking/psis.jl")
 include("rethinking/sample_dataframe.jl")
 
 # Shared notebook code on top of CmdStanJ

@@ -42,7 +42,7 @@ Always available after `using StatisticalRethinkingPlutoSupport`:
   `cars.csv`, `cherry_blossoms.csv`, `chimpanzees.csv`, `islandsDistMatrix.csv`, `kl_dyads.csv`,
   `kl_households.csv`, `milk.csv`, `nettle.csv`, `reedfrogs.csv`, `rugged.csv`, `tulips.csv`).
 * Summaries and intervals: `model_summary`, `hpdi`, `PI`, `estimparam`, `meanlowerupper`.
-* Posterior helpers: `link`, `lin`, `simulate`, `logprob`, `lppd`, `scale!` / `scale_df_cols!`.
+* Posterior helpers: `link`, `lin`, `simulate`, `logprob`, `lppd`, `psisloo`, `pk_qualify`, `waic`, `scale!` / `scale_df_cols!`.
 * Chapter 6 and 7 helpers: `sim_happiness`, `create_observation_matrix`, `sim_train_test`.
 * `logistic` (from StatsFuns) and `default_figure_resolution`.
 * DAG types returned by the CausalInference extension: `AbstractDAG`, `PCDAG`, `FCIDAG`, `GESDAG`.
