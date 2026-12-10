@@ -36,8 +36,9 @@ Sampling needs a CmdStan installation (≥ 2.40); see the CmdStanJ README.
 Always available after `using StatisticalRethinkingPlutoSupport`:
 
 * Data: `sr_datadir` and the datasets the notebooks read
-  (`Howell1.csv`, `Kline.csv`, `UCBadmit.csv`, `WaffleDivorce.csv`, `cars.csv`, `cherry_blossoms.csv`,
-  `chimpanzees.csv`, `milk.csv`, `nettle.csv`, `rugged.csv`, `tulips.csv`).
+  (`Howell1.csv`, `Hurricanes.csv`, `Kline.csv`, `Trolley.csv`, `UCBadmit.csv`, `WaffleDivorce.csv`,
+  `cars.csv`, `cherry_blossoms.csv`, `chimpanzees.csv`, `milk.csv`, `nettle.csv`, `rugged.csv`,
+  `tulips.csv`).
 * Summaries and intervals: `model_summary`, `hpdi`, `PI`, `estimparam`, `meanlowerupper`.
 * Posterior helpers: `link`, `lin`, `simulate`, `logprob`, `lppd`, `scale!` / `scale_df_cols!`.
 * Chapter 6 and 7 helpers: `sim_happiness`, `create_observation_matrix`, `sim_train_test`.
