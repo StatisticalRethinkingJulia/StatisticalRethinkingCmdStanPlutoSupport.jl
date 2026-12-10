@@ -2,7 +2,7 @@
 
 Support functions and datasets for the StatisticalRethinkingPluto notebooks,
 which work through *Statistical Rethinking* (2nd edition) using Stan (through
-CmdstanJ) and Pluto.
+CmdStanJ) and Pluto.
 
 The functions come from
 [StatisticalRethinking.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl) and
@@ -11,13 +11,13 @@ Collecting only what the notebooks use in one package keeps their dependency tre
 
 ## Installation
 
-StatisticalRethinkingPlutoSupport and CmdstanJ are not registered yet.
-`Project.toml` finds CmdstanJ through `[sources]` at `../CmdstanJ`, so clone
+StatisticalRethinkingPlutoSupport and CmdStanJ are not registered yet.
+`Project.toml` finds CmdStanJ through `[sources]` at `../CmdStanJ`, so clone
 both packages side by side, e.g. in `~/.julia/dev`:
 
 ```
 $ cd ~/.julia/dev
-$ git clone https://github.com/CmdstanJ/CmdstanJ.git
+$ git clone https://github.com/CmdStanJ/CmdStanJ.jl.git CmdStanJ
 $ git clone https://github.com/StatisticalRethinkingPluto/StatisticalRethinkingPlutoSupport.git
 ```
 
@@ -25,11 +25,11 @@ and add them to your environment:
 
 ```julia
 julia> using Pkg
-julia> Pkg.develop(path = expanduser("~/.julia/dev/CmdstanJ"))
+julia> Pkg.develop(path = expanduser("~/.julia/dev/CmdStanJ"))
 julia> Pkg.develop(path = expanduser("~/.julia/dev/StatisticalRethinkingPlutoSupport"))
 ```
 
-Sampling needs a CmdStan installation (≥ 2.40); see the CmdstanJ README.
+Sampling needs a CmdStan installation (≥ 2.40); see the CmdStanJ README.
 
 ## Contents
 
@@ -42,7 +42,7 @@ Always available after `using StatisticalRethinkingPlutoSupport`:
 * Chapter 6 and 7 helpers: `sim_happiness`, `create_observation_matrix`, `sim_train_test`.
 * `logistic` (from StatsFuns) and `default_figure_resolution`.
 * DAG types returned by the CausalInference extension: `AbstractDAG`, `PCDAG`, `FCIDAG`, `GESDAG`.
-* Shared notebook code on top of CmdstanJ:
+* Shared notebook code on top of CmdStanJ:
 
   | Function | Does | Replaces (v10) |
   |---|---|---|
@@ -53,7 +53,7 @@ Always available after `using StatisticalRethinkingPlutoSupport`:
   | `distr(q)` | `Normal` (one parameter) or `MvNormal` from a `quap` result | `qm.distr` |
   | `notebook_layout(; left, right)` | the page-width `<style>` cell | the `html"<style>…"` cell |
 
-* Re-exported: CmdstanJ, CSV, DataFrames, Distributions, StatsBase, Statistics, Random, LinearAlgebra,
+* Re-exported: CmdStanJ, CSV, DataFrames, Distributions, StatsBase, Statistics, Random, LinearAlgebra,
   NamedArrays, KernelDensity, LaTeXStrings and Graphs.
 
 Through package extensions, once the other packages are loaded:
@@ -61,7 +61,7 @@ Through package extensions, once the other packages are loaded:
 | Load | Adds |
 |---|---|
 | Makie (or CairoMakie) | `trankplot`, `plot_chains`, `pairplot`, `plot_model_coef`, `getellipsepoints` |
-| Makie, with CmdstanJ results | `plot_model_coef([fit1, fit2], [:a, :b])` for a vector of `StanResult`s |
+| Makie, with CmdStanJ results | `plot_model_coef([fit1, fit2], [:a, :b])` for a vector of `StanResult`s |
 | CausalInference | `create_pcalg_gauss_dag`, `create_pcalg_cmi_dag`, `create_fci_dag`, `create_ges_dag`, `all_paths`, `skeleton_graph`, `to_gv`, and `dsep` / `backdoor_criterion` / `is_collider` / `list_backdoor_adjustment` methods for the DAG types |
 | GraphViz and CairoMakie | `gvplot`, `create_png_image` |
 
@@ -69,7 +69,7 @@ Through package extensions, once the other packages are loaded:
 
 ```julia
 using CairoMakie
-using StatisticalRethinkingPlutoSupport     # also loads CmdstanJ
+using StatisticalRethinkingPlutoSupport     # also loads CmdStanJ
 
 df = CSV.read(sr_datadir("Howell1.csv"), DataFrame)
 ```

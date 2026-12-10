@@ -2,11 +2,11 @@
     StatisticalRethinkingPlutoSupport
 
 Support functions and datasets for the StatisticalRethinkingPluto notebooks
-(Statistical Rethinking, 2nd edition, using Stan through CmdstanJ and Pluto).
+(Statistical Rethinking, 2nd edition, using Stan through CmdStanJ and Pluto).
 
 The functions were taken from StatisticalRethinking.jl and
 RegressionAndOtherStories.jl, so the notebooks only need this one package.
-It re-exports CmdstanJ and adds the code the notebooks share on top of it
+It re-exports CmdStanJ and adds the code the notebooks share on top of it
 (`posterior_df`, `fit_summary`, `distr`, `notebook_layout`). Plotting and
 causal-graph functions live in package extensions and become available once
 Makie/CairoMakie, CausalInference or GraphViz is loaded.
@@ -18,7 +18,7 @@ using Reexport
 @reexport using CSV, DataFrames, Distributions
 @reexport using StatsBase, Statistics, Random, LinearAlgebra
 @reexport using NamedArrays, KernelDensity, LaTeXStrings, Graphs
-@reexport using CmdstanJ
+@reexport using CmdStanJ
 
 using StatsFuns: logistic, logsumexp
 using CategoricalArrays: CategoricalArrays
@@ -60,7 +60,7 @@ include("rethinking/sim_train_test.jl")
 include("rethinking/lppd.jl")
 include("rethinking/sample_dataframe.jl")
 
-# Shared notebook code on top of CmdstanJ
+# Shared notebook code on top of CmdStanJ
 include("stan/results.jl")
 include("notebook/layout.jl")
 
