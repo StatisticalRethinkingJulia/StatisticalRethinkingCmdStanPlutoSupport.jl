@@ -11,12 +11,9 @@ Collecting only what the notebooks use in one package keeps their dependency tre
 
 ## Installation
 
-StatisticalRethinkingPlutoSupport is not registered yet, so add it from GitHub
-(CmdStan.jl 7 and the other dependencies come from the registry):
-
 ```julia
 julia> using Pkg
-julia> Pkg.add(url = "https://github.com/StatisticalRethinkingPluto/StatisticalRethinkingPlutoSupport.git")
+julia> Pkg.add("StatisticalRethinkingPlutoSupport")
 ```
 
 Sampling needs a CmdStan installation (≥ 2.40); see the CmdStan.jl README.
