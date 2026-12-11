@@ -11,22 +11,12 @@ Collecting only what the notebooks use in one package keeps their dependency tre
 
 ## Installation
 
-StatisticalRethinkingPlutoSupport and CmdStan.jl 7 are not registered yet.
-`Project.toml` finds CmdStan.jl through `[sources]` at `../CmdStan`, so clone
-both packages side by side, e.g. in `~/.julia/dev`:
-
-```
-$ cd ~/.julia/dev
-$ git clone https://github.com/StanJulia/CmdStan.jl.git CmdStan
-$ git clone https://github.com/StatisticalRethinkingPluto/StatisticalRethinkingPlutoSupport.git
-```
-
-and add them to your environment:
+StatisticalRethinkingPlutoSupport is not registered yet, so add it from GitHub
+(CmdStan.jl 7 and the other dependencies come from the registry):
 
 ```julia
 julia> using Pkg
-julia> Pkg.develop(path = expanduser("~/.julia/dev/CmdStan"))
-julia> Pkg.develop(path = expanduser("~/.julia/dev/StatisticalRethinkingPlutoSupport"))
+julia> Pkg.add(url = "https://github.com/StatisticalRethinkingPluto/StatisticalRethinkingPlutoSupport.git")
 ```
 
 Sampling needs a CmdStan installation (≥ 2.40); see the CmdStan.jl README.
