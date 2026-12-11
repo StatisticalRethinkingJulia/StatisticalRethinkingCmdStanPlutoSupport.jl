@@ -1,4 +1,4 @@
-# Helpers on CmdStanJ results that the notebooks share.
+# Helpers on CmdStan.jl results that the notebooks share.
 
 """
     posterior_df(fit::StanResult) -> DataFrame

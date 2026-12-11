@@ -1,4 +1,4 @@
-@testset "CmdStanJ helpers" begin
+@testset "CmdStan.jl helpers" begin
     @test notebook_layout() isa HTML
     @test occursin("38%", repr("text/html", notebook_layout(right = "max(200px, 38%)")))
 
@@ -36,6 +36,6 @@
         @test f isa Figure
         @test s[1].mu.mean ≈ mean(post.mu)
     else
-        @info "CMDSTAN not set: skipping the CmdStanJ tests"
+        @info "CMDSTAN not set: skipping the CmdStan.jl tests"
     end
 end

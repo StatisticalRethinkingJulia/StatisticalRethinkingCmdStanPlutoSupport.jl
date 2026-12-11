@@ -7,5 +7,5 @@ using Test
     include(joinpath(@__DIR__, "test_makie.jl"))
     include(joinpath(@__DIR__, "test_PC_and_FCI.jl"))
     include(joinpath(@__DIR__, "test_dag.jl"))
-    include(joinpath(@__DIR__, "test_cmdstanj.jl"))
+    include(joinpath(@__DIR__, "test_cmdstan.jl"))
 end
