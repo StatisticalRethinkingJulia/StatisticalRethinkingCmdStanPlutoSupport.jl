@@ -1,11 +1,11 @@
 module CausalInferenceExt
 
 using DocStringExtensions
-using StatisticalRethinkingPlutoSupport
+using StatisticalRethinkingCmdStanPlutoSupport
 using CausalInference
 using MetaGraphs: AbstractMetaGraph
 
-import StatisticalRethinkingPlutoSupport: AbstractDAG, Path,
+import StatisticalRethinkingCmdStanPlutoSupport: AbstractDAG, Path,
     PCDAG, create_pcalg_gauss_dag, create_pcalg_cmi_dag,
     FCIDAG, create_fci_dag,
     GESDAG, create_ges_dag,
@@ -537,11 +537,11 @@ function instrumental_variables(d::AbstractDAG, x::Symbol, y::Symbol)
     res
 end
 
-function StatisticalRethinkingPlutoSupport.is_in(v, f, l)
+function StatisticalRethinkingCmdStanPlutoSupport.is_in(v, f, l)
     l in v[f]
 end
 
-function StatisticalRethinkingPlutoSupport.get_mark(g, f, l)
+function StatisticalRethinkingCmdStanPlutoSupport.get_mark(g, f, l)
     arrowtail = nothing
     for key in keys(g.eprops)
         if key.src == f && key.dst == l
@@ -552,7 +552,7 @@ function StatisticalRethinkingPlutoSupport.get_mark(g, f, l)
     return nothing
 end
 
-function StatisticalRethinkingPlutoSupport.to_gv(g::T, vars::Vector{Symbol}) where {T <: AbstractMetaGraph}
+function StatisticalRethinkingCmdStanPlutoSupport.to_gv(g::T, vars::Vector{Symbol}) where {T <: AbstractMetaGraph}
     dct = Dict(:arrow => :normal, :circle => :odot, :tail => :dot)
     dot_str = "graph {\n"
     for (f, edge) in enumerate(g.graph.fadjlist)

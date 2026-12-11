@@ -1,7 +1,7 @@
-using StatisticalRethinkingPlutoSupport
+using StatisticalRethinkingCmdStanPlutoSupport
 using Test
 
-@testset "StatisticalRethinkingPlutoSupport" begin
+@testset "StatisticalRethinkingCmdStanPlutoSupport" begin
     include(joinpath(@__DIR__, "test_general.jl"))
     include(joinpath(@__DIR__, "test_rethinking.jl"))
     include(joinpath(@__DIR__, "test_makie.jl"))

@@ -1,6 +1,6 @@
-# StatisticalRethinkingPlutoSupport.jl
+# StatisticalRethinkingCmdStanPlutoSupport.jl
 
-Support functions and datasets for the StatisticalRethinkingPluto notebooks,
+Support functions and datasets for the StatisticalRethinkingCmdStanPluto notebooks,
 which work through *Statistical Rethinking* (2nd edition) using Stan (through
 CmdStan.jl) and Pluto.
 
@@ -13,14 +13,14 @@ Collecting only what the notebooks use in one package keeps their dependency tre
 
 ```julia
 julia> using Pkg
-julia> Pkg.add("StatisticalRethinkingPlutoSupport")
+julia> Pkg.add("StatisticalRethinkingCmdStanPlutoSupport")
 ```
 
 Sampling needs a CmdStan installation (≥ 2.40); see the CmdStan.jl README.
 
 ## Contents
 
-Always available after `using StatisticalRethinkingPlutoSupport`:
+Always available after `using StatisticalRethinkingCmdStanPlutoSupport`:
 
 * Data: `sr_datadir` and the datasets the notebooks read
   (`Boxes.csv`, `Howell1.csv`, `Hurricanes.csv`, `Kline.csv`, `Kline2.csv`,
@@ -62,7 +62,7 @@ Through package extensions, once the other packages are loaded:
 
 ```julia
 using CairoMakie
-using StatisticalRethinkingPlutoSupport     # also loads CmdStan.jl
+using StatisticalRethinkingCmdStanPlutoSupport     # also loads CmdStan.jl
 
 df = CSV.read(sr_datadir("Howell1.csv"), DataFrame)
 ```

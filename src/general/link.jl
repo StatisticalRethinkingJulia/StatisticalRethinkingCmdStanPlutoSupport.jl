@@ -16,7 +16,7 @@ Every such entry is a list corresponding each row in the data frame.
 
 ## Examples
 ```jldoctest
-julia> using StatisticalRethinkingPlutoSupport
+julia> using StatisticalRethinkingCmdStanPlutoSupport
 
 julia> d = DataFrame(:a => [1,2], :b=>[1,1])
 2×2 DataFrame

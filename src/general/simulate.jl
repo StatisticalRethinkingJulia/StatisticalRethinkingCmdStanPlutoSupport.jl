@@ -87,7 +87,7 @@ If argument `return_dist=true`, sampling step will be omitted.
 
 ## Examples
 ```jldoctest
-julia> using StatisticalRethinkingPlutoSupport
+julia> using StatisticalRethinkingCmdStanPlutoSupport
 
 julia> d = DataFrame(:mu => [1.0, 2.0], :sigma => [0.1, 0.2])
 2×2 DataFrame

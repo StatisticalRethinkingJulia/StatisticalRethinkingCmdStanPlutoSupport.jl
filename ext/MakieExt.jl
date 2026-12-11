@@ -1,9 +1,9 @@
 module MakieExt
 
-using StatisticalRethinkingPlutoSupport
-import StatisticalRethinkingPlutoSupport: plot_model_coef, trankplot, plot_chains, pairplot,
+using StatisticalRethinkingCmdStanPlutoSupport
+import StatisticalRethinkingCmdStanPlutoSupport: plot_model_coef, trankplot, plot_chains, pairplot,
     getellipsepoints, _getellipsepoints
-using StatisticalRethinkingPlutoSupport.CategoricalArrays: categorical, cut, levelcode
+using StatisticalRethinkingCmdStanPlutoSupport.CategoricalArrays: categorical, cut, levelcode
 using Makie
 
 function plot_model_coef(s::Vector{NamedTuple},
@@ -72,7 +72,7 @@ function trankplot(df::DataFrame, param::AbstractString;
         bins=40, n_draws=1000, n_chains=4, n_eff=0, kwargs...)
 
     nt_args = (n_draws=n_draws, n_chains=n_chains)
-    ranks = StatisticalRethinkingPlutoSupport.rank_vector(df[:, param], nt_args)
+    ranks = StatisticalRethinkingCmdStanPlutoSupport.rank_vector(df[:, param], nt_args)
     
     f = Figure(;size =  default_figure_resolution)
     if n_eff > 0
@@ -86,7 +86,7 @@ function trankplot(df::DataFrame, param::AbstractString;
     colors = [:black, :green, :blue, :red]
 
     for j in 1:4
-        bv = StatisticalRethinkingPlutoSupport.bin_vector(ranks[:, j], 40)
+        bv = StatisticalRethinkingCmdStanPlutoSupport.bin_vector(ranks[:, j], 40)
         # Quantile bin index of the first 40 values (was parsed from the "Qn: ..." label,
         # which CategoricalArrays 1 no longer produces)
         s = levelcode.(cut(bv, 40))[1:40]
@@ -132,7 +132,7 @@ function plot_chains(df::DataFrame, pars::Vector{Symbol};
     return fig
 end
 
-function StatisticalRethinkingPlutoSupport._getellipsepoints(cx, cy, rx, ry, θ)
+function StatisticalRethinkingCmdStanPlutoSupport._getellipsepoints(cx, cy, rx, ry, θ)
     t = range(0, 2*pi, length=100)
     ellipse_x_r = @. rx * cos(t)
     ellipse_y_r = @. ry * sin(t)
@@ -143,7 +143,7 @@ function StatisticalRethinkingPlutoSupport._getellipsepoints(cx, cy, rx, ry, θ)
     (x,y)
 end
 
-function StatisticalRethinkingPlutoSupport.getellipsepoints(μ, Σ, confidence=0.95)
+function StatisticalRethinkingCmdStanPlutoSupport.getellipsepoints(μ, Σ, confidence=0.95)
     quant = quantile(Chisq(2), confidence) |> sqrt
     cx = μ[1]
     cy =  μ[2]
@@ -171,7 +171,7 @@ function StatisticalRethinkingPlutoSupport.getellipsepoints(μ, Σ, confidence=0
     _getellipsepoints(cx, cy, rx, ry, θ)
 end
 
-function StatisticalRethinkingPlutoSupport.pairplot(df; stride=1, colormap=:thermal,
+function StatisticalRethinkingCmdStanPlutoSupport.pairplot(df; stride=1, colormap=:thermal,
     fsize =  default_figure_resolution)
 
     dim = size(df, 2) # how many colums there are in the dataframe

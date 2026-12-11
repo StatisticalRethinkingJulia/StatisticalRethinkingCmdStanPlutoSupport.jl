@@ -1,7 +1,7 @@
 """
-    StatisticalRethinkingPlutoSupport
+    StatisticalRethinkingCmdStanPlutoSupport
 
-Support functions and datasets for the StatisticalRethinkingPluto notebooks
+Support functions and datasets for the StatisticalRethinkingCmdStanPluto notebooks
 (Statistical Rethinking, 2nd edition, using Stan through CmdStan.jl and Pluto).
 
 The functions were taken from StatisticalRethinking.jl and
@@ -11,7 +11,7 @@ It re-exports CmdStan.jl and adds the code the notebooks share on top of it
 causal-graph functions live in package extensions and become available once
 Makie/CairoMakie, CausalInference or GraphViz is loaded.
 """
-module StatisticalRethinkingPlutoSupport
+module StatisticalRethinkingCmdStanPlutoSupport
 
 using Reexport
 
@@ -33,7 +33,7 @@ default_figure_resolution = (1100, 600)
 """
     sr_datadir(parts...)
 
-Path to a dataset shipped with StatisticalRethinkingPlutoSupport.
+Path to a dataset shipped with StatisticalRethinkingCmdStanPlutoSupport.
 
 ### Example
 ```julia

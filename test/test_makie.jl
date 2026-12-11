@@ -1,7 +1,7 @@
 using CairoMakie
 
 @testset "Makie extension" begin
-    @test Base.get_extension(StatisticalRethinkingPlutoSupport, :MakieExt) !== nothing
+    @test Base.get_extension(StatisticalRethinkingCmdStanPlutoSupport, :MakieExt) !== nothing
 
     Random.seed!(1)
     df = DataFrame(a = randn(4000), b = randn(4000))   # 4 chains of 1000 draws

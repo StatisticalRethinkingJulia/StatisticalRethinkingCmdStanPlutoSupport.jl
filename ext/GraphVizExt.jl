@@ -1,9 +1,9 @@
 module GraphVizExt
 
-using CairoMakie, StatisticalRethinkingPlutoSupport, DocStringExtensions
+using CairoMakie, StatisticalRethinkingCmdStanPlutoSupport, DocStringExtensions
 using GraphViz
 
-import StatisticalRethinkingPlutoSupport: create_png_image, gvplot
+import StatisticalRethinkingCmdStanPlutoSupport: create_png_image, gvplot
 
 """
 Show GraphViz representation of a dot_str.
@@ -15,9 +15,9 @@ $(SIGNATURES)
 
 Exported
 """
-StatisticalRethinkingPlutoSupport.gvplot(d::AbstractString) = GraphViz.load(IOBuffer(d))
+StatisticalRethinkingCmdStanPlutoSupport.gvplot(d::AbstractString) = GraphViz.load(IOBuffer(d))
 
-StatisticalRethinkingPlutoSupport.gvplot(d::DAG) = gvplot(d.g_dot_str)
+StatisticalRethinkingCmdStanPlutoSupport.gvplot(d::DAG) = gvplot(d.g_dot_str)
 
 function create_png_image(g::T) where {T <: GraphViz.Graph}
     tmpdir = mktempdir()
@@ -28,7 +28,7 @@ function create_png_image(g::T) where {T <: GraphViz.Graph}
     img_g
 end
 
-function StatisticalRethinkingPlutoSupport.gvplot(d::PCDAG; 
+function StatisticalRethinkingCmdStanPlutoSupport.gvplot(d::PCDAG; 
     title_g = "Generational causal graph",
     title_est_g = "PC estimated causal graph")
 
@@ -53,7 +53,7 @@ function StatisticalRethinkingPlutoSupport.gvplot(d::PCDAG;
     f
 end
 
-function StatisticalRethinkingPlutoSupport.gvplot(d::GESDAG; 
+function StatisticalRethinkingCmdStanPlutoSupport.gvplot(d::GESDAG; 
     title_g = "Generational causal graph",
     title_est_g = "GES estimated causal graph")
 

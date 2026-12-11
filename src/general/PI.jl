@@ -13,7 +13,7 @@ $(SIGNATURES)
 
 ## Examples
 ```jldoctest
-julia> using StatisticalRethinkingPlutoSupport
+julia> using StatisticalRethinkingCmdStanPlutoSupport
 
 julia> PI(1:10)
 2-element Vector{Float64}:

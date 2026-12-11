@@ -21,7 +21,7 @@ Arguments:
 
 # Examples
 ```jldoctest
-julia> using StatisticalRethinkingPlutoSupport
+julia> using StatisticalRethinkingCmdStanPlutoSupport
 
 julia> sim_happiness(n_years=4, n_births=10)
 40×3 DataFrame

@@ -1,4 +1,4 @@
-name = "StatisticalRethinkingPlutoSupport"
+name = "StatisticalRethinkingCmdStanPlutoSupport"
 uuid = "9a8b033f-cf1d-46d3-8925-5a4ed6701f3b"
 authors = ["Rob J Goedman <goedman@icloud.com>"]
 version = "0.1.0"

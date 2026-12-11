@@ -10,7 +10,7 @@ begin
     using CausalInference
 
     # Project support functions
-    using StatisticalRethinkingPlutoSupport
+    using StatisticalRethinkingCmdStanPlutoSupport
 end
 
 let
@@ -49,8 +49,8 @@ g_gauss = fcialg(df, 0.05, gausscitest)
 g_gauss |> display
 
 @testset "extensions loaded" begin
-    @test Base.get_extension(StatisticalRethinkingPlutoSupport, :CausalInferenceExt) !== nothing
-    @test Base.get_extension(StatisticalRethinkingPlutoSupport, :GraphVizExt) !== nothing
+    @test Base.get_extension(StatisticalRethinkingCmdStanPlutoSupport, :CausalInferenceExt) !== nothing
+    @test Base.get_extension(StatisticalRethinkingCmdStanPlutoSupport, :GraphVizExt) !== nothing
 end
 
 fig_dags = let
