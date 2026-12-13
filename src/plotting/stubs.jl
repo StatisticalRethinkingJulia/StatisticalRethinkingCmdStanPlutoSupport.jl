@@ -94,9 +94,22 @@ Pairplot
 
 $(SIGNATURES)
 
+As rethinking's `pairs()`: the densities on the diagonal, scatter plots of at most `n` rows
+above it and the correlations below it. With `diag = :name, lower = :scatter` it looks like
+base R's `pairs()` instead: the column names on the diagonal and scatter plots on both sides.
+
 ## Positional arguments
 ```julia
 * `df::DataFrame` # DataFrame holding the values
+```
+
+## Keyword arguments
+```julia
+* `diag = :density`                  # :density or :name
+* `lower = :cor`                     # :cor or :scatter
+* `n = 200`                          # the most rows in each scatter plot
+* `stride = 1`                       # use every stride-th row
+* `color = (:darkblue, 0.5)`, `markersize = 6`, `fsize = default_figure_resolution`
 ```
 
 """

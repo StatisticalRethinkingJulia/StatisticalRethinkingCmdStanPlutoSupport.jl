@@ -4,6 +4,7 @@ using StatisticalRethinkingCmdStanPlutoSupport
 import StatisticalRethinkingCmdStanPlutoSupport: plot_model_coef, trankplot, plot_chains, pairplot,
     getellipsepoints, _getellipsepoints
 using StatisticalRethinkingCmdStanPlutoSupport.CategoricalArrays: categorical, cut, levelcode
+using StatisticalRethinkingCmdStanPlutoSupport.Statistics: mean, cor
 using Makie
 
 function plot_model_coef(s::Vector{NamedTuple},
@@ -173,45 +174,70 @@ function StatisticalRethinkingCmdStanPlutoSupport.getellipsepoints(μ, Σ, confi
     _getellipsepoints(cx, cy, rx, ry, θ)
 end
 
-function StatisticalRethinkingCmdStanPlutoSupport.pairplot(df; stride=1, colormap=:thermal,
-    fsize =  default_figure_resolution)
+function StatisticalRethinkingCmdStanPlutoSupport.pairplot(df; diag=:density, lower=:cor,
+    n=200, stride=1, color=(:darkblue, 0.5), markersize=6, fsize=default_figure_resolution)
 
-    dim = size(df, 2) # how many colums there are in the dataframe
-    idxs = 1:stride:size(df,1)
-    colorant = range(0, 1, length=length(idxs))
+    diag in (:density, :name) || throw(ArgumentError("diag must be :density or :name, got $diag"))
+    lower in (:cor, :scatter) || throw(ArgumentError("lower must be :cor or :scatter, got $lower"))
+
     tv = names(df)
-
-    pp_theme = Attributes(
-        Axis = (
-            aspect = 1,
-            topspinevisible = false,
-            rightspinevisible = false
-        ),
-        Scatter = (
-            colormap = colormap, # try :thermal, :darkrainbow
-            markersize = 10
-        )
-    )
-
-    f = with_theme(pp_theme) do
-        f = Figure(;size = fsize)
-
-        for i in 1:dim, j in 1:dim
-
-            ax = Axis(f[i, j]; title = "$(tv[i]) ~ $(tv[j])")
-            scatter!(df[idxs,j], df[idxs,i], color = colorant)
-
-            if i==dim
-                ax.xticklabelsvisible = true
-                ax.xlabel = names(df)[j]
-            end
-            if j==1
-                ax.yticklabelsvisible = true
-                ax.ylabel = names(df)[i]
-            end
-        end
-        f
+    dim = length(tv)
+    cols = [Float64.(collect(df[!, c])) for c in tv]
+    # The same limits for a variable in every panel, 4% wider than its range, as R's `pairs()`
+    lims = map(cols) do x
+        lo, hi = extrema(x)
+        pad = hi > lo ? 0.04 * (hi - lo) : 0.5
+        (lo - pad, hi + pad)
     end
+
+    # As rethinking's `pairs()`: at most `n` draws in the scatter plots
+    idxs = collect(1:stride:size(df, 1))
+    length(idxs) > n && (idxs = sort(idxs[round.(Int, range(1, length(idxs), length = n))]))
+
+    # A gray line at 0, as rethinking's `pairs()` (not base R's), if 0 is in the range of x
+    zeroline!(ax, x; vertical = true) = diag == :density && minimum(x) < 0 < maximum(x) &&
+        (vertical ? vlines!(ax, 0; color = :gray, linewidth = 0.5) :
+            hlines!(ax, 0; color = :gray, linewidth = 0.5))
+
+    f = Figure(; size = fsize)
+    for i in 1:dim, j in 1:dim
+        ax = Axis(f[i, j]; xticklabelsize = 10, yticklabelsize = 10,
+            xticksvisible = i == dim, xticklabelsvisible = i == dim,
+            yticksvisible = j == 1 && i != 1, yticklabelsvisible = j == 1 && i != 1,
+            xgridvisible = false, ygridvisible = false)
+        x, y = cols[j], cols[i]
+        xlims!(ax, lims[j]...)
+        if i == j
+            # The density (scaled to a maximum of 1), or just the name
+            if diag == :density
+                U = kde(x)
+                zeroline!(ax, x)
+                lines!(ax, U.x, U.density ./ maximum(U.density); color = :black)
+                text!(ax, mean(lims[j]), 1.3; text = tv[i], align = (:center, :center),
+                    fontsize = 16)
+                ylims!(ax, 0, 1.5)
+                ax.yticksvisible = false; ax.yticklabelsvisible = false
+            else
+                text!(ax, 0.5, 0.5; text = tv[i], align = (:center, :center), fontsize = 16,
+                    space = :relative)
+                ylims!(ax, lims[i]...)
+            end
+        elseif i < j || lower == :scatter
+            zeroline!(ax, x); zeroline!(ax, y; vertical = false)
+            scatter!(ax, x[idxs], y[idxs]; color, markersize)
+            ylims!(ax, lims[i]...)
+        else
+            # As rethinking's `pairs()`: the correlation, larger if stronger
+            r = cor(x, y)
+            text!(ax, 0.5, 0.5; text = string(round(r; digits = 2) + 0.0), space = :relative,
+                align = (:center, :center), fontsize = 24 * exp(abs(r)) / exp(1))
+            ylims!(ax, lims[i]...)
+        end
+        j == 1 && i != 1 && (ax.ylabel = tv[i])
+        i == dim && (ax.xlabel = tv[j])
+    end
+    rowgap!(f.layout, 5); colgap!(f.layout, 5)
+    f
 end
 
 end

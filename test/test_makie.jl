@@ -12,7 +12,11 @@ using CairoMakie
     @test length(ax.scene.plots) == 4 * 81
 
     @test plot_chains(df, [:a, :b]) isa Figure
-    @test pairplot(df[1:200, :]) isa Figure
+    f = pairplot(df)
+    @test f isa Figure
+    @test length(filter(x -> x isa Axis, f.content)) == 4
+    @test pairplot(df[1:200, :]; diag = :name, lower = :scatter) isa Figure
+    @test_throws ArgumentError pairplot(df; diag = :hist)
 
     s, f = plot_model_coef(df, [:a, :b]; mname="m")
     @test f isa Figure
