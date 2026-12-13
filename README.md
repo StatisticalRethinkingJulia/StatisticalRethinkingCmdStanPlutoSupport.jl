@@ -1,5 +1,7 @@
 # StatisticalRethinkingCmdStanPlutoSupport.jl
 
+[![CI](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPlutoSupport.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPlutoSupport.jl/actions/workflows/CI.yml)
+
 Support functions and datasets for the
 [StatisticalRethinkingCmdStanPluto.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPluto.jl) notebooks,
 which work through *Statistical Rethinking* (2nd edition) using Stan (through
@@ -92,3 +94,9 @@ using CausalInference
 dag_6_1 = DAG("dag{ U [unobserved]; X -> Y; X <- U <- A -> C -> Y; U -> B <- C }")
 adjustment_sets(dag_6_1, :X, :Y)      # [[:A], [:C]]
 ```
+
+## Issues, comments and questions
+
+Please file issues, comments and questions
+[here](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPlutoSupport.jl/issues).
+Pull requests are also welcome.
