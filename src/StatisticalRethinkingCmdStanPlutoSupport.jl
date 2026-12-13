@@ -64,6 +64,7 @@ include("rethinking/sample_dataframe.jl")
 
 # Shared notebook code on top of CmdStan.jl
 include("stan/results.jl")
+include("stan/compare.jl")
 include("notebook/layout.jl")
 
 # Internal utilities for the plotting extensions

@@ -32,31 +32,40 @@ end
 """
 # simulate
 
-Counterfactual predictions after manipulating a variable.
+Counterfactual predictions after manipulating a variable `X` that affects an
+outcome `D` directly and through a mediator `M` (X -> M -> D and X -> D), as
+R's `sim(m, data, vars = c("M", "D"))`.
 
 $(SIGNATURES)
 
 ### Required arguments
 ```julia
-* `df`                                 : DataFrame with coefficient samples
-* `coefs`                              : Vector of coefficients
-* `var_seq`                            : Input values for simulated effect
-* `ext_coefs`                          : Vector of simulated variable coefficients
+* `df`        : DataFrame with coefficient samples
+* `coefs`     : coefficients of the mediator: [intercept, slope of X, sigma]
+* `var_seq`   : values of the manipulated variable X
+* `coefs_ext` : coefficients of the outcome: [intercept, slope of X, slope of M, sigma]
 ```
 
 ### Return values
 ```julia
-* `(m_sim, d_sim)`                     : Arrays with predictions
+* `(m_sim, d_sim)` : simulated M and D, each draws × length(var_seq)
 ```
 
+### Example
+For the model `M ~ Normal(aM + bAM * A, sigma_M)`, `D ~ Normal(a + bA * A + bM * M, sigma)`:
+```julia
+m_sim, d_sim = simulate(post, [:aM, :bAM, :sigma_M], a_seq, [:a, :bA, :bM, :sigma])
+```
 """
 function simulate(df, coefs, var_seq, coefs_ext)
+  length(coefs_ext) == 4 || throw(ArgumentError(
+    "coefs_ext needs the outcome's [intercept, slope of X, slope of M, sigma], got $(coefs_ext)"))
   m_sim = simulate(df, coefs, var_seq)
   d_sim = zeros(size(df, 1), length(var_seq));
   for j in 1:size(df, 1)
     for i in 1:length(var_seq)
-      d = Normal(df[j, coefs[1]] + df[j, coefs[2]] * var_seq[i] +
-        df[j, coefs_ext[1]] * m_sim[j, i], df[j, coefs_ext[2]])
+      d = Normal(df[j, coefs_ext[1]] + df[j, coefs_ext[2]] * var_seq[i] +
+        df[j, coefs_ext[3]] * m_sim[j, i], df[j, coefs_ext[4]])
       d_sim[j, i] = rand(d)
     end
   end
@@ -81,15 +90,16 @@ $(SIGNATURES)
 * `seed::Int = missing`: sets the random seed
 
 ## Return value
-Vector were each item is generated from every item in xrange argument.
-Each item is again a vector obtained from `rx_to_dist` call to obtain a distribution and then sample from it.
-If argument `return_dist=true`, sampling step will be omitted.
+A vector with one entry per value in `xrange`, as `link()` returns. Each entry
+is a vector with one value per row of `df`: a draw from the distribution
+`rx_to_dist(row, x)` returns. With `return_dist=true` the distributions are
+returned instead of draws.
 
 ## Examples
 ```jldoctest
 julia> using StatisticalRethinkingCmdStanPlutoSupport
 
-julia> d = DataFrame(:mu => [1.0, 2.0], :sigma => [0.1, 0.2])
+julia> d = DataFrame(:mu => [1.0, 2.0], :sigma => [0.0, 0.0])
 2×2 DataFrame
  Row │ mu       sigma
      │ Float64  Float64
@@ -97,15 +107,15 @@ julia> d = DataFrame(:mu => [1.0, 2.0], :sigma => [0.1, 0.2])
    1 │     1.0      0.0
    2 │     2.0      0.0
 
-julia> simulate(d, (r,x) -> Normal(r.mu+x, r.sigma), 0:1)
+julia> simulate(d, (r,x) -> Normal(r.mu+x, r.sigma), [0, 10])
 2-element Vector{Vector{Float64}}:
  [1.0, 2.0]
- [2.0, 3.0]
+ [11.0, 12.0]
 
-julia> simulate(d, (r,x) -> Normal(r.mu+x, r.sigma), 0:1, return_dist=true)
+julia> simulate(d, (r,x) -> Normal(r.mu+x, r.sigma), [0, 10], return_dist=true)
 2-element Vector{Vector{Normal{Float64}}}:
  [Normal{Float64}(μ=1.0, σ=0.0), Normal{Float64}(μ=2.0, σ=0.0)]
- [Normal{Float64}(μ=2.0, σ=0.0), Normal{Float64}(μ=3.0, σ=0.0)]
+ [Normal{Float64}(μ=11.0, σ=0.0), Normal{Float64}(μ=12.0, σ=0.0)]
 
 ```
 """
@@ -119,9 +129,9 @@ function simulate(df::DataFrame, rx_to_dist::Function, xrange; return_dist::Bool
         dist = rx_to_dist(row, x)
         return_dist ? dist : rand(dist)
       end
-      for x ∈ xrange
+      for row ∈ eachrow(df)
     ]
-    for row ∈ eachrow(df)
+    for x ∈ xrange
   ]
 end
 

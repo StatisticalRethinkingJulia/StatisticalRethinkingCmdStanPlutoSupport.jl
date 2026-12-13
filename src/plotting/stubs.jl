@@ -1,5 +1,5 @@
 function plot_model_coef(df::DataFrame, pars::Vector{Symbol};
-    mname="", fig="", title="")
+    mname="", fig="", title="", labels=nothing)
 
   if length(mname) > 9
     mname = mname[1:9]
@@ -15,11 +15,11 @@ function plot_model_coef(df::DataFrame, pars::Vector{Symbol};
     s[mindx] =   (; d...)
   end
 
-  plot_model_coef(s, pars; mnames=[mname], fig, title)
+  plot_model_coef(s, pars; mnames=[mname], fig, title, labels)
 end
 
 function plot_model_coef(p::Pair{String, DataFrame}, pars::Vector{Symbol};
-    fig="", title="")
+    fig="", title="", labels=nothing)
 
   mname = p.first
   if length(mname) > 9
@@ -36,7 +36,7 @@ function plot_model_coef(p::Pair{String, DataFrame}, pars::Vector{Symbol};
     s[mindx] =   (; d...)
   end
 
-  plot_model_coef(s, pars; mnames=[mname], fig, title)
+  plot_model_coef(s, pars; mnames=[mname], fig, title, labels)
 end
 
 

@@ -73,3 +73,23 @@ end
     @test pk_qualify([0.1, 0.5, 0.6, 0.7, 0.9, 1.0, 1.1, Inf, NaN]) ==
         (good = 2, ok = 2, bad = 2, very_bad = 3)
 end
+
+@testset "compare_models" begin
+    Random.seed!(1)
+    y = randn(30)
+    # Log likelihoods of two models for the same observations: a good and a poor one
+    good = [logpdf(Normal(0.0 + 0.05randn(), 1.0), yi) for _ in 1:500, yi in y]
+    poor = [logpdf(Normal(2.0 + 0.05randn(), 1.0), yi) for _ in 1:500, yi in y]
+    for criterion in (:WAIC, :PSIS)
+        c = compare_models("poor" => poor, "good" => good; criterion)
+        @test c.model == ["good", "poor"]
+        @test names(c) == ["model", string(criterion), "SE", "d$(criterion)", "dSE", "p$(criterion)", "weight"]
+        @test ismissing(c.dSE[1]) && c.dSE[2] > 0
+        @test c[1, "d$(criterion)"] == 0
+        @test c.weight[1] > 0.99
+    end
+    c = compare_models("good" => good; digits = nothing)
+    @test c.WAIC[1] ≈ waic(good).WAIC
+    @test loglik(good) === good
+    @test_throws ArgumentError compare_models("good" => good; criterion = :LOO)
+end

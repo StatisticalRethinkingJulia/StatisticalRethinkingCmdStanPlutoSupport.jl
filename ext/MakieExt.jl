@@ -7,7 +7,9 @@ using StatisticalRethinkingCmdStanPlutoSupport.CategoricalArrays: categorical, c
 using Makie
 
 function plot_model_coef(s::Vector{NamedTuple},
-    pars::Vector{Symbol}; mnames=String[], fig="", title="")
+    pars::Vector{Symbol}; mnames=String[], fig="", title="", labels=nothing)
+    labels === nothing || length(labels) == length(pars) || throw(ArgumentError(
+        "labels needs one label per parameter ($(length(pars))), got $(length(labels))"))
 
     levels = length(s) * (length(pars) + 1) + 1
     colors = [:blue, :red, :green, :darkred, :black, :grey, :darkblue, :cyan, :darkred]
@@ -27,8 +29,8 @@ function plot_model_coef(s::Vector{NamedTuple},
     ylabs = String[]
     for j in 1:length(s)
         for i in 1:length(pars)
-            l = length(String(pars[i]))
-            str = repeat(" ", max(0, levels-l)) * String(pars[i])
+            lab = labels === nothing ? String(pars[i]) : string(labels[i])
+            str = repeat(" ", max(0, levels-length(lab))) * lab
             append!(ylabs, [str])
         end
         l = length(mnames[j])

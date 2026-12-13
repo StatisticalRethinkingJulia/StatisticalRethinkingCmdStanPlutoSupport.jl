@@ -26,12 +26,20 @@ end
     @test lin(1, 2, [1, 2], 3, [1, 1]) == [6, 8]
 
     d = DataFrame(:mu => [1.0, 2.0], :sigma => [0.0, 0.0])
-    @test simulate(d, (r, x) -> Normal(r.mu + x, r.sigma), 0:1) == [[1.0, 2.0], [2.0, 3.0]]
-    dists = simulate(d, (r, x) -> Normal(r.mu + x, r.sigma), 0:1; return_dist=true)
-    @test dists[1][2] == Normal(2.0, 0.0)
+    # One vector per x value (as `link`), with one value per row
+    @test simulate(d, (r, x) -> Normal(r.mu + x, r.sigma), [0, 10]) == [[1.0, 2.0], [11.0, 12.0]]
+    dists = simulate(d, (r, x) -> Normal(r.mu + x, r.sigma), [0, 10]; return_dist=true)
+    @test dists[2][1] == Normal(11.0, 0.0)
 
     df = DataFrame(a = [1.0, 1.0], b = [2.0, 2.0], s = [0.0, 0.0])
     @test simulate(df, [:a, :b, :s], [0.0, 1.0]) == [1.0 3.0; 1.0 3.0]
+
+    # X -> M -> D and X -> D: M = 1 + 2X, D = 10 + 3X + 0.5M
+    df = DataFrame(aM = [1.0], bXM = [2.0], sM = [0.0], a = [10.0], bX = [3.0], bM = [0.5], s = [0.0])
+    m_sim, d_sim = simulate(df, [:aM, :bXM, :sM], [0.0, 1.0], [:a, :bX, :bM, :s])
+    @test m_sim == [1.0 3.0]
+    @test d_sim == [10.5 14.5]
+    @test_throws ArgumentError simulate(df, [:aM, :bXM, :sM], [0.0], [:bM, :s])
 end
 
 @testset "model_summary" begin

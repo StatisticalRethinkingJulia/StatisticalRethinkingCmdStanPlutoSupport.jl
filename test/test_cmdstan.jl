@@ -35,6 +35,21 @@
         s, f = plot_model_coef([fit, fit], [:mu, :sigma])
         @test f isa Figure
         @test s[1].mu.mean ≈ mean(post.mu)
+
+        # loglik and compare_models with a StanResult and a QuapResult
+        ll_model = "
+        data { int N; vector[N] y; real mu0; }
+        parameters { real<lower=0> sigma; }
+        model { sigma ~ exponential(1); y ~ normal(mu0, sigma); }
+        generated quantities { vector[N] log_lik;
+            for (i in 1:N) log_lik[i] = normal_lpdf(y[i] | mu0, sigma); }"
+        mll = StanModel("srsupport_ll", ll_model)
+        fit_good = stan(mll, Sample(); data = (data..., mu0 = 3.0), seed = 1)
+        q_poor = quap(mll; data = (data..., mu0 = 0.0), init = (sigma = 3.0,), seed = 1)
+        @test size(loglik(fit_good)) == (4000, 50)
+        @test size(loglik(q_poor), 2) == 50
+        c = compare_models("poor" => q_poor, "good" => fit_good)
+        @test c.model == ["good", "poor"]
     else
         @info "CMDSTAN not set: skipping the CmdStan.jl tests"
     end

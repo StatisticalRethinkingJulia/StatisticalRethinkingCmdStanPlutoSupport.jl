@@ -27,3 +27,12 @@ end
     s, f = plot_model_coef(df, [:a]; mname="a_long_model_name")
     @test f isa Figure
 end
+
+@testset "plot_model_coef with labels" begin
+    df = DataFrame(a = randn(100), b = randn(100))
+    s, f = plot_model_coef(df, [:a, :b]; mname = "m", labels = ["a: first", "b: second"])
+    ax = only(filter(x -> x isa Axis, f.content))
+    ticks = ax.yticks[][2]
+    @test any(endswith("a: first"), ticks) && any(endswith("b: second"), ticks)
+    @test_throws ArgumentError plot_model_coef(df, [:a, :b]; labels = ["only one"])
+end
