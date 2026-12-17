@@ -1,6 +1,7 @@
 # StatisticalRethinkingCmdStanPlutoSupport.jl
 
 [![CI](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPlutoSupport.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPlutoSupport.jl/actions/workflows/CI.yml)
+[![Coverage](https://codecov.io/gh/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPlutoSupport.jl/branch/main/graph/badge.svg)](https://codecov.io/gh/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPlutoSupport.jl)
 
 The support package of the [StatisticalRethinkingCmdStanPluto.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPluto.jl) notebooks, which work through *Statistical Rethinking* (2nd edition) with Stan, through [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl) v7, and [Pluto](https://plutojl.org). It re-exports [StatisticalRethinking.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl) v6, the shared base of the three notebook projects (datasets via `sr_datadir`, summaries, intervals, model comparison, plotting and causal-graph extensions), and CmdStan.jl. It is a thin wrapper: one `using StatisticalRethinkingCmdStanPlutoSupport` gives a notebook both, with compatible versions.
 
