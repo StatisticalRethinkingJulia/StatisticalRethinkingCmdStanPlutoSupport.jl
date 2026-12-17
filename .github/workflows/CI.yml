@@ -17,6 +17,10 @@ jobs:
     name: Julia ${{ matrix.version }} - ${{ matrix.os }} - CmdStan ${{ matrix.cmdstan }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
+    permissions:
+      actions: write           # julia-actions/cache removes old caches
+      contents: read
+      id-token: write          # for the Codecov upload (use_oidc)
     strategy:
       fail-fast: false
       matrix:
@@ -71,5 +75,6 @@ jobs:
         if: matrix.version == '1' && matrix.os == 'ubuntu-latest'
         with:
           files: lcov.info
-          token: ${{ secrets.CODECOV_TOKEN }}
+          disable_search: true   # only lcov.info, not CmdStan's own gcov files
+          use_oidc: true         # GitHub's OIDC token instead of a CODECOV_TOKEN secret
           fail_ci_if_error: false
