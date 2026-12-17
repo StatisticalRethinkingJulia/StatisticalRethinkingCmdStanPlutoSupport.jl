@@ -1,7 +1,7 @@
 name = "StatisticalRethinkingCmdStanPlutoSupport"
 uuid = "9a8b033f-cf1d-46d3-8925-5a4ed6701f3b"
 authors = ["Rob J Goedman <goedman@icloud.com>"]
-version = "0.3.0"
+version = "0.3.1"
 
 [deps]
 CmdStan = "593b3428-ca2f-500c-ae53-031589ec8ddd"
