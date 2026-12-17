@@ -22,6 +22,7 @@ Julia 1.11 or later. Sampling also needs a [CmdStan](https://mc-stan.org/docs/cm
   `hpdi`, `PI`, `link`, `simulate`, `compare_models`, `psisloo`, `waic`, the DAG functions, …
   (see its [Functions](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev/functions/) page).
 * CmdStan.jl: `StanModel`, `stan`, `Sample`, `quap`, ….
+* `cmdstan_info()`: the versions of StatisticalRethinking.jl, CmdStan.jl and this package, and the CmdStan installation in use (path and version), e.g. for a bug report.
 * Because CmdStan.jl is loaded, StatisticalRethinking.jl's CmdStan extension is active:
 
   | Function | Does | Replaces (Stan.jl v10) |
