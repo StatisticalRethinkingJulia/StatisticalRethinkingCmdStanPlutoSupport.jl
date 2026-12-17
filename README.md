@@ -1,7 +1,6 @@
 # StatisticalRethinkingCmdStanPlutoSupport.jl
 
 [![CI](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPlutoSupport.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPlutoSupport.jl/actions/workflows/CI.yml)
-[![Coverage](https://codecov.io/gh/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPlutoSupport.jl/branch/main/graph/badge.svg)](https://codecov.io/gh/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPlutoSupport.jl)
 
 The package the
 [StatisticalRethinkingCmdStanPluto.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPluto.jl) notebooks
