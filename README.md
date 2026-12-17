@@ -5,9 +5,15 @@
 
 The support package of the [StatisticalRethinkingCmdStanPluto.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPluto.jl) notebooks, which work through *Statistical Rethinking* (2nd edition) with Stan, through [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl) v7, and [Pluto](https://plutojl.org). It re-exports [StatisticalRethinking.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl) v6, the shared base of the three notebook projects (datasets via `sr_datadir`, summaries, intervals, model comparison, plotting and causal-graph extensions), and CmdStan.jl. It is a thin wrapper: one `using StatisticalRethinkingCmdStanPlutoSupport` gives a notebook both, with compatible versions.
 
-The notebook project installs this package for you (see [Running the notebooks](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev/#Running-the-notebooks)). The [StatisticalRethinking.jl documentation](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev/) describes the three projects and how the packages fit together.
+## Usage
 
-## Installation
+To work through the book, you don't install this package yourself: use the [StatisticalRethinkingCmdStanPluto.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPluto.jl) notebooks. Their project depends on this package, so installing the notebook project (`Pkg.instantiate()`) installs it, together with StatisticalRethinking.jl, and each notebook loads it with one `using` line. [Running the notebooks](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev/#Running-the-notebooks) shows the steps.
+
+The [StatisticalRethinking.jl documentation](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev/) describes the three notebook projects and how the packages fit together.
+
+## Installation (for updates or maintenance)
+
+Add the package yourself only to work on it, or to use its functions outside the notebooks:
 
 ```julia
 julia> using Pkg
@@ -34,7 +40,7 @@ Julia 1.11 or later. Sampling also needs a [CmdStan](https://mc-stan.org/docs/cm
   | `loglik(fit)` | the `log_lik` columns, for `compare_models` | |
   | `plot_model_coef([fit1, fit2], [:a, :b])` | coefficient plot for several fits (with Makie) | |
 
-## Usage
+## Example
 
 ```julia
 using CairoMakie
