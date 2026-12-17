@@ -2,15 +2,9 @@
 
 [![CI](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPlutoSupport.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPlutoSupport.jl/actions/workflows/CI.yml)
 
-The package the
-[StatisticalRethinkingCmdStanPluto.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPluto.jl) notebooks
-load. They work through *Statistical Rethinking* (2nd edition) using Stan (through
-[CmdStan.jl](https://github.com/StanJulia/CmdStan.jl) v7) and Pluto.
+The support package of the [StatisticalRethinkingCmdStanPluto.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPluto.jl) notebooks, which work through *Statistical Rethinking* (2nd edition) with Stan, through [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl) v7, and [Pluto](https://plutojl.org). It re-exports [StatisticalRethinking.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl) v6, the shared base of the three notebook projects (datasets via `sr_datadir`, summaries, intervals, model comparison, plotting and causal-graph extensions), and CmdStan.jl. It is a thin wrapper: one `using StatisticalRethinkingCmdStanPlutoSupport` gives a notebook both, with compatible versions.
 
-Since v0.3 this is a thin wrapper: it re-exports
-[StatisticalRethinking.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl) v6,
-which holds the datasets and the functions the three notebook projects share, and CmdStan.jl.
-One `using StatisticalRethinkingCmdStanPlutoSupport` gives a notebook both, with compatible versions.
+The notebook project installs this package for you (see [Running the notebooks](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev/#Running-the-notebooks)). The [StatisticalRethinking.jl documentation](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev/) describes the three projects and how the packages fit together.
 
 ## Installation
 
@@ -19,13 +13,13 @@ julia> using Pkg
 julia> Pkg.add("StatisticalRethinkingCmdStanPlutoSupport")
 ```
 
-This package needs Julia 1.11 or later. Sampling also needs a CmdStan installation (≥ 2.40); see the CmdStan.jl README.
+Julia 1.11 or later. Sampling also needs a [CmdStan](https://mc-stan.org/docs/cmdstan-guide/installation.html) installation (≥ 2.40), with the environment variable `CMDSTAN` set to its folder.
 
 ## Contents
 
 * Everything StatisticalRethinking.jl exports: `sr_datadir` and the datasets, `model_summary`,
   `hpdi`, `PI`, `link`, `simulate`, `compare_models`, `psisloo`, `waic`, the DAG functions, …
-  (see its README).
+  (see its [Functions](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev/functions/) page).
 * CmdStan.jl: `StanModel`, `stan`, `Sample`, `quap`, ….
 * Because CmdStan.jl is loaded, StatisticalRethinking.jl's CmdStan extension is active:
 
@@ -37,10 +31,6 @@ This package needs Julia 1.11 or later. Sampling also needs a CmdStan installati
   | `distr(q)` | `Normal` (one parameter) or `MvNormal` from a `quap` result | `qm.distr` |
   | `loglik(fit)` | the `log_lik` columns, for `compare_models` | |
   | `plot_model_coef([fit1, fit2], [:a, :b])` | coefficient plot for several fits (with Makie) | |
-
-The plotting and causal-graph functions become available once Makie (or CairoMakie),
-CausalInference with MetaGraphs, or GraphViz is loaded, as described in the
-StatisticalRethinking.jl README.
 
 ## Usage
 
@@ -67,8 +57,10 @@ hpdi(post.mu)
 trankplot(post, "mu")
 ```
 
-## Issues, comments and questions
+## License
 
-Please file issues, comments and questions
-[here](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPlutoSupport.jl/issues).
-Pull requests are also welcome.
+The code in this package is released under the [MIT License](LICENSE.md). The datasets come with StatisticalRethinking.jl and remain under the terms of their original sources.
+
+## Questions and issues
+
+Please open an [issue](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPlutoSupport.jl/issues) for problems or questions. Pull requests are welcome.
