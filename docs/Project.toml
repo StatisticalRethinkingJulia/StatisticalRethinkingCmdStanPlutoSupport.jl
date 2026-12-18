@@ -7,4 +7,5 @@ StatisticalRethinkingCmdStanPlutoSupport = "9a8b033f-cf1d-46d3-8925-5a4ed6701f3b
 StatisticalRethinkingCmdStanPlutoSupport = {path = ".."}
 
 [compat]
+CmdStan = "7"
 Documenter = "1"
