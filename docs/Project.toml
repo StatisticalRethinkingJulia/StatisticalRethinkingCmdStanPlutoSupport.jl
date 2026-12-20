@@ -3,9 +3,10 @@ CmdStan = "593b3428-ca2f-500c-ae53-031589ec8ddd"
 Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
 StatisticalRethinkingCmdStanPlutoSupport = "9a8b033f-cf1d-46d3-8925-5a4ed6701f3b"
 
-[sources]
-StatisticalRethinkingCmdStanPlutoSupport = {path = ".."}
+[sources.StatisticalRethinkingCmdStanPlutoSupport]
+path = ".."
 
 [compat]
 CmdStan = "7"
 Documenter = "1"
+StatisticalRethinkingCmdStanPlutoSupport = "0.3"
